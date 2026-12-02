@@ -1,0 +1,473 @@
+v<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LUXE — Elegance Redefined</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- RESET & BASE ---------- */
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Montserrat',sans-serif;
+    background:#0a0a0a;
+    color:#f5ecd7;
+    overflow-x:hidden;
+    cursor:none;
+  }
+  h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:1px}
+
+  /* ---------- CUSTOM CURSOR ---------- */
+  .cursor-dot,.cursor-ring{
+    position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+    border-radius:50%;transform:translate(-50%,-50%);
+    transition:transform .15s ease, width .3s, height .3s, background .3s;
+  }
+  .cursor-dot{width:8px;height:8px;background:#d4af37}
+  .cursor-ring{width:38px;height:38px;border:1.5px solid #d4af37;transition:transform .25s ease, width .3s, height .3s}
+  .cursor-ring.hover{width:70px;height:70px;background:rgba(212,175,55,.15)}
+
+  /* ---------- PARTICLE CANVAS ---------- */
+  #particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  /* ---------- NAVBAR ---------- */
+  nav{
+    position:fixed;top:0;left:0;width:100%;z-index:100;
+    padding:22px 60px;display:flex;justify-content:space-between;align-items:center;
+    background:rgba(10,10,10,.4);backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(212,175,55,.15);
+    transition:padding .4s ease, background .4s ease;
+  }
+  nav.scrolled{padding:14px 60px;background:rgba(10,10,10,.85)}
+  .logo{
+    font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;
+    background:linear-gradient(90deg,#d4af37,#f5ecd7,#d4af37);
+    background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+    color:transparent;animation:shine 4s linear infinite;
+  }
+  @keyframes shine{to{background-position:200% center}}
+  .nav-links{display:flex;gap:40px;list-style:none}
+  .nav-links a{
+    color:#f5ecd7;text-decoration:none;font-size:13px;letter-spacing:2px;
+    text-transform:uppercase;position:relative;padding:6px 0;transition:color .3s;
+  }
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:0;width:0;height:1px;
+    background:#d4af37;transition:width .4s ease;
+  }
+  .nav-links a:hover{color:#d4af37}
+  .nav-links a:hover::after{width:100%}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;position:relative;z-index:1;padding:0 20px;
+  }
+  .hero-tag{
+    font-size:12px;letter-spacing:6px;color:#d4af37;text-transform:uppercase;
+    opacity:0;animation:fadeUp 1s .3s forwards;
+  }
+  .hero h1{
+    font-size:clamp(48px,9vw,120px);line-height:1.05;margin:20px 0;
+    background:linear-gradient(135deg,#f5ecd7 0%,#d4af37 50%,#8b6914 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    opacity:0;animation:fadeUp 1.2s .6s forwards;
+  }
+  .hero p{
+    max-width:620px;font-size:16px;line-height:1.8;color:#c9bfa4;
+    opacity:0;animation:fadeUp 1.2s .9s forwards;
+  }
+  .hero-cta{
+    margin-top:40px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center;
+    opacity:0;animation:fadeUp 1.2s 1.2s forwards;
+  }
+  .btn{
+    padding:16px 42px;font-size:12px;letter-spacing:3px;text-transform:uppercase;
+    text-decoration:none;border:1px solid #d4af37;color:#d4af37;background:transparent;
+    cursor:none;position:relative;overflow:hidden;transition:color .4s;
+  }
+  .btn::before{
+    content:'';position:absolute;inset:0;background:#d4af37;
+    transform:translateX(-101%);transition:transform .5s cubic-bezier(.77,0,.175,1);z-index:-1;
+  }
+  .btn:hover{color:#0a0a0a}
+  .btn:hover::before{transform:translateX(0)}
+  .btn.primary{background:#d4af37;color:#0a0a0a}
+  .btn.primary::before{background:#f5ecd7}
+
+  .scroll-indicator{
+    position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+    font-size:10px;letter-spacing:4px;color:#d4af37;
+    opacity:0;animation:fadeUp 1s 1.8s forwards, bounce 2s 3s infinite;
+  }
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+  @keyframes bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-10px)}}
+  .hero-tag,.hero h1,.hero p,.hero-cta,.scroll-indicator{transform:translateY(30px)}
+
+  /* ---------- SECTIONS ---------- */
+  section{position:relative;z-index:1;padding:120px 60px}
+  .section-title{text-align:center;margin-bottom:80px}
+  .section-title span{
+    font-size:12px;letter-spacing:6px;color:#d4af37;text-transform:uppercase;
+  }
+  .section-title h2{
+    font-size:clamp(36px,5vw,64px);margin-top:14px;
+    background:linear-gradient(135deg,#f5ecd7,#d4af37);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1300px;margin:0 auto}
+  .about-text h3{font-size:42px;margin-bottom:24px;color:#f5ecd7}
+  .about-text p{color:#c9bfa4;line-height:1.9;margin-bottom:18px}
+  .about-visual{
+    height:480px;border-radius:4px;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#1a1a1a,#0a0a0a);
+    border:1px solid rgba(212,175,55,.3);
+  }
+  .about-visual::before{
+    content:'L';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;font-size:400px;color:rgba(212,175,55,.08);
+  }
+  .about-visual::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(45deg,transparent 40%,rgba(212,175,55,.2) 50%,transparent 60%);
+    animation:sweep 4s infinite;
+  }
+  @keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+  /* ---------- SERVICES ---------- */
+  .services-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;
+    max-width:1300px;margin:0 auto;
+  }
+  .service-card{
+    padding:50px 36px;background:linear-gradient(145deg,#141414,#0a0a0a);
+    border:1px solid rgba(212,175,55,.15);position:relative;overflow:hidden;
+    transition:transform .5s ease, border-color .5s ease;
+    transform-style:preserve-3d;
+  }
+  .service-card::before{
+    content:'';position:absolute;top:0;left:0;width:100%;height:2px;
+    background:linear-gradient(90deg,transparent,#d4af37,transparent);
+    transform:translateX(-100%);transition:transform .8s;
+  }
+  .service-card:hover{transform:translateY(-10px);border-color:rgba(212,175,55,.5)}
+  .service-card:hover::before{transform:translateX(100%)}
+  .service-icon{
+    font-size:40px;color:#d4af37;margin-bottom:24px;
+    display:inline-block;transition:transform .5s;
+  }
+  .service-card:hover .service-icon{transform:rotateY(360deg)}
+  .service-card h3{font-size:26px;color:#f5ecd7;margin-bottom:14px}
+  .service-card p{color:#a89f85;line-height:1.7;font-size:14px}
+
+  /* ---------- GALLERY ---------- */
+  .gallery{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;
+    max-width:1300px;margin:0 auto;
+  }
+  .gallery-item{
+    height:320px;position:relative;overflow:hidden;cursor:none;
+    background:linear-gradient(135deg,#1a1a1a,#0a0a0a);
+    border:1px solid rgba(212,175,55,.15);
+  }
+  .gallery-item::before{
+    content:attr(data-label);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;font-size:32px;color:rgba(212,175,55,.3);
+    transition:all .5s;
+  }
+  .gallery-item::after{
+    content:'VIEW →';position:absolute;bottom:30px;left:30px;
+    font-size:11px;letter-spacing:3px;color:#d4af37;
+    opacity:0;transform:translateY(20px);transition:all .5s;
+  }
+  .gallery-item:hover::before{color:#d4af37;transform:scale(1.1)}
+  .gallery-item:hover::after{opacity:1;transform:translateY(0)}
+
+  /* ---------- CONTACT ---------- */
+  .contact{max-width:700px;margin:0 auto;text-align:center}
+  .contact p{color:#c9bfa4;margin-bottom:40px;line-height:1.8}
+  form{display:flex;flex-direction:column;gap:20px;text-align:left}
+  .form-group{position:relative}
+  input,textarea{
+    width:100%;padding:18px 0;background:transparent;border:none;
+    border-bottom:1px solid rgba(212,175,55,.3);color:#f5ecd7;
+    font-family:inherit;font-size:14px;outline:none;transition:border-color .4s;cursor:none;
+  }
+  textarea{resize:vertical;min-height:100px}
+  label{
+    position:absolute;left:0;top:18px;color:#a89f85;font-size:14px;
+    pointer-events:none;transition:all .3s;
+  }
+  input:focus,textarea:focus{border-bottom-color:#d4af37}
+  input:focus+label,textarea:focus+label,
+  input:not(:placeholder-shown)+label,textarea:not(:placeholder-shown)+label{
+    top:-8px;font-size:11px;color:#d4af37;letter-spacing:2px;
+  }
+  form button{align-self:center;margin-top:20px}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:40px 60px;text-align:center;border-top:1px solid rgba(212,175,55,.15);
+    color:#a89f85;font-size:12px;letter-spacing:2px;position:relative;z-index:1;
+  }
+  footer span{color:#d4af37}
+
+  /* ---------- REVEAL ON SCROLL ---------- */
+  .reveal{opacity:0;transform:translateY(50px);transition:opacity 1s ease, transform 1s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:768px){
+    nav{padding:18px 24px}
+    nav.scrolled{padding:12px 24px}
+    .nav-links{display:none}
+    section{padding:80px 24px}
+    .about{grid-template-columns:1fr;gap:40px}
+    .about-visual{height:320px}
+    body{cursor:auto}
+    .cursor-dot,.cursor-ring{display:none}
+    .btn,input,textarea,.gallery-item{cursor:pointer}
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- Particle Background -->
+<canvas id="particles"></canvas>
+
+<!-- Navigation -->
+<nav id="nav">
+  <div class="logo">LUXE</div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <span class="hero-tag">— Established MMXXVI —</span>
+  <h1>Elegance<br/>Redefined</h1>
+  <p>A sanctuary where timeless craftsmanship meets modern sophistication. Every detail curated, every moment elevated.</p>
+  <div class="hero-cta">
+    <a href="#services" class="btn primary">Discover</a>
+    <a href="#contact" class="btn">Get in Touch</a>
+  </div>
+  <div class="scroll-indicator">SCROLL ↓</div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="section-title reveal">
+    <span>Our Heritage</span>
+    <h2>The Art of Luxury</h2>
+  </div>
+  <div class="about reveal">
+    <div class="about-text">
+      <h3>Crafted with Intention</h3>
+      <p>For over a decade, we have devoted ourselves to the pursuit of perfection — blending heritage techniques with contemporary vision to create experiences that transcend the ordinary.</p>
+      <p>Each creation is a testament to patience, precision, and an unwavering commitment to beauty. This is not simply design. This is legacy.</p>
+    </div>
+    <div class="about-visual"></div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="section-title reveal">
+    <span>What We Offer</span>
+    <h2>Signature Services</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon">◆</div>
+      <h3>Bespoke Design</h3>
+      <p>Tailored creations conceived around your singular vision, executed with uncompromising attention to detail.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">✦</div>
+      <h3>Private Consulting</h3>
+      <p>Discreet, one-to-one guidance from seasoned artisans who understand the language of refinement.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">❖</div>
+      <h3>Curated Experiences</h3>
+      <p>Immersive moments designed to delight the senses — from intimate gatherings to grand celebrations.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">✧</div>
+      <h3>Heritage Restoration</h3>
+      <p>Preserving the soul of timeless pieces through meticulous restoration by master craftspeople.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section id="gallery">
+  <div class="section-title reveal">
+    <span>Portfolio</span>
+    <h2>Selected Works</h2>
+  </div>
+  <div class="gallery">
+    <div class="gallery-item reveal" data-label="I · Aurum"></div>
+    <div class="gallery-item reveal" data-label="II · Nocturne"></div>
+    <div class="gallery-item reveal" data-label="III · Velvet"></div>
+    <div class="gallery-item reveal" data-label="IV · Éclat"></div>
+    <div class="gallery-item reveal" data-label="V · Opulence"></div>
+    <div class="gallery-item reveal" data-label="VI · Lumière"></div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="section-title reveal">
+    <span>Begin Your Journey</span>
+    <h2>Correspond With Us</h2>
+  </div>
+  <div class="contact reveal">
+    <p>We welcome inquiries from those who appreciate the finer things. Share your vision, and we shall respond with care.</p>
+    <form id="contactForm">
+      <div class="form-group">
+        <input type="text" id="name" placeholder=" " required>
+        <label for="name">YOUR NAME</label>
+      </div>
+      <div class="form-group">
+        <input type="email" id="email" placeholder=" " required>
+        <label for="email">EMAIL ADDRESS</label>
+      </div>
+      <div class="form-group">
+        <textarea id="message" placeholder=" " required></textarea>
+        <label for="message">YOUR MESSAGE</label>
+      </div>
+      <button type="submit" class="btn primary">Send Message</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  © MMXXVI <span>LUXE</span> · CRAFTED WITH DEVOTION
+</footer>
+
+<script>
+/* ---------- CUSTOM CURSOR ---------- */
+const dot = document.querySelector('.cursor-dot');
+const ring = document.querySelector('.cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px'});
+function animateRing(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animateRing)}
+animateRing();
+document.querySelectorAll('a,button,input,textarea,.service-card,.gallery-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+});
+
+/* ---------- PARTICLES ---------- */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+resize();window.addEventListener('resize',resize);
+class Particle{
+  constructor(){
+    this.x=Math.random()*canvas.width;
+    this.y=Math.random()*canvas.height;
+    this.vx=(Math.random()-.5)*.3;
+    this.vy=(Math.random()-.5)*.3;
+    this.r=Math.random()*1.8+.4;
+    this.o=Math.random()*.5+.2;
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    if(this.x<0||this.x>canvas.width)this.vx*=-1;
+    if(this.y<0||this.y>canvas.height)this.vy*=-1;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(212,175,55,${this.o})`;
+    ctx.fill();
+  }
+}
+for(let i=0;i<80;i++)particles.push(new Particle());
+function connect(){
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x;
+      const dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(212,175,55,${.15*(1-d/120)})`;
+        ctx.lineWidth=.5;
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{p.update();p.draw()});
+  connect();
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ---------- NAVBAR SCROLL ---------- */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>50);
+});
+
+/* ---------- REVEAL ON SCROLL ---------- */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ---------- 3D TILT ON SERVICE CARDS ---------- */
+document.querySelectorAll('.service-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    const rx=((y/r.height)-.5)*-8;
+    const ry=((x/r.width)-.5)*8;
+    card.style.transform=`translateY(-10px) perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform=''});
+});
+
+/* ---------- FORM HANDLING ---------- */
+document.getElementById('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector('button');
+  const original=btn.textContent;
+  btn.textContent='SENDING...';
+  setTimeout(()=>{
+    btn.textContent='MESSAGE SENT ✓';
+    btn.style.background='#2d5a3d';btn.style.borderColor='#2d5a3d';
+    e.target.reset();
+    setTimeout(()=>{
+      btn.textContent=original;
+      btn.style.background='#d4af37';btn.style.borderColor='#d4af37';
+    },2500);
+  },1200);
+});
+</script>
+</body>
